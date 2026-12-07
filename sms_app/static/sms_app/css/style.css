@@ -1,0 +1,103 @@
+/* =============================================================================
+   OWNER: M2 (Frontend / UX)
+   File:  sms_app/static/sms_app/css/style.css
+   What:  Custom styles on top of Bootstrap 5: status badge colors,
+          connection dot, dashboard cards, counter, phone preview.
+   Status colors: Submitted = blue, Sent = teal, Delivered = green,
+                  Unknown = amber, Failed / Not sent = red
+   ============================================================================= */
+
+:root {
+  --brand: #1a56c4;
+  --blue-bg: #e8f0fe;   --blue-fg: #1a56c4;   --blue-bd: #b6cdf7;
+  --teal-bg: #e3f6f3;   --teal-fg: #0f766e;   --teal-bd: #a7e3da;
+  --green-bg: #e6f4ea;  --green-fg: #1e7b34;  --green-bd: #b7dfc1;
+  --amber-bg: #fff4d6;  --amber-fg: #8a5a00;  --amber-bd: #f4d58d;
+  --red-bg: #fde8e8;    --red-fg: #b42318;    --red-bd: #f5b5b0;
+}
+
+body { background: #f4f6fa; }
+.tiny { font-size: .72rem; }
+
+/* Brand mark */
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: .6rem;
+  background: var(--brand); color: #fff; font-size: 1rem;
+}
+.brand-mark-lg { width: 3.25rem; height: 3.25rem; border-radius: 1rem; font-size: 1.6rem; }
+
+/* TextBee connection dot (navbar) */
+.connection { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; font-weight: 600; }
+.connection .dot { width: .6rem; height: .6rem; border-radius: 50%; }
+.connection.is-online { color: var(--green-fg); }
+.connection.is-online .dot { background: #1e9e45; box-shadow: 0 0 0 3px rgba(30, 158, 69, .2); }
+.connection.is-offline { color: var(--red-fg); }
+.connection.is-offline .dot { background: #d92d20; box-shadow: 0 0 0 3px rgba(217, 45, 32, .2); }
+
+/* Status badges: icon + word + color */
+.status-badge {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .28rem .65rem; border-radius: 999px; border: 1px solid;
+  font-size: .78rem; font-weight: 600; white-space: nowrap;
+}
+.status-submitted { background: var(--blue-bg);  color: var(--blue-fg);  border-color: var(--blue-bd); }
+.status-sent      { background: var(--teal-bg);  color: var(--teal-fg);  border-color: var(--teal-bd); }
+.status-delivered { background: var(--green-bg); color: var(--green-fg); border-color: var(--green-bd); }
+.status-unknown   { background: var(--amber-bg); color: var(--amber-fg); border-color: var(--amber-bd); }
+.status-failed    { background: var(--red-bg);   color: var(--red-fg);   border-color: var(--red-bd); }
+.status-not_sent  { background: var(--red-bg);   color: var(--red-fg);   border-color: var(--red-fg); border-style: dashed; }
+
+/* Sends-left pill on the Send page */
+.sends-left {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .35rem .75rem; border-radius: 999px; font-size: .82rem; font-weight: 600;
+  background: var(--green-bg); color: var(--green-fg); border: 1px solid var(--green-bd);
+}
+.sends-left.is-low   { background: var(--amber-bg); color: var(--amber-fg); border-color: var(--amber-bd); }
+.sends-left.is-empty { background: var(--red-bg);   color: var(--red-fg);   border-color: var(--red-bd); }
+
+/* Character counter */
+.counter { color: #5c6470; font-weight: 500; }
+.counter.is-near { color: var(--amber-fg); font-weight: 600; }
+.counter.is-over { color: var(--red-fg); font-weight: 700; }
+
+/* Phone preview */
+.phone-preview {
+  background: #eef1f6; border-radius: 1.25rem; padding: 1rem; min-height: 9rem;
+}
+.phone-preview .bubble {
+  margin-top: .75rem; max-width: 85%; padding: .65rem .9rem;
+  background: #fff; border-radius: 1rem 1rem 1rem .25rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+  white-space: pre-wrap; word-break: break-word; font-size: .92rem;
+}
+
+/* Dashboard cards */
+.stat-card {
+  background: #fff; border-radius: .75rem; padding: 1rem 1.1rem; height: 100%;
+  border-left: 4px solid #c9ced6; box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+.stat-label { font-size: .8rem; font-weight: 600; color: #5c6470; }
+.stat-value { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin-top: .25rem; }
+.stat-delivered { border-left-color: #1e9e45; } .stat-delivered .stat-label { color: var(--green-fg); }
+.stat-sent      { border-left-color: #14a394; } .stat-sent .stat-label      { color: var(--teal-fg); }
+.stat-waiting   { border-left-color: #3b7be0; } .stat-waiting .stat-label   { color: var(--blue-fg); }
+.stat-failed    { border-left-color: #d92d20; } .stat-failed .stat-label    { color: var(--red-fg); }
+
+/* History table */
+.history-table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: #5c6470; background: #fafbfc; }
+.message-cell { max-width: 16rem; }
+.details-cell { max-width: 15rem; }
+
+/* Legend */
+.legend summary { cursor: pointer; color: #5c6470; }
+
+/* Buttons that show a spinner while working */
+.is-loading .btn-label { display: none; }
+.is-loading .btn-loading { display: inline-flex !important; align-items: center; gap: .4rem; }
+
+/* Clear keyboard focus for accessibility */
+a:focus-visible, button:focus-visible, .form-control:focus-visible, .form-select:focus-visible {
+  outline: 3px solid rgba(26, 86, 196, .45); outline-offset: 2px;
+}
