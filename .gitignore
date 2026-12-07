@@ -1,0 +1,29 @@
+# =============================================================================
+# VICENTE (Backend)
+# File:  .gitignore - files that must NEVER be uploaded to GitHub
+# =============================================================================
+
+# Secrets
+.env
+*.env
+!.env.example
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local database and collected static files
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
