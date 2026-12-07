@@ -1,0 +1,124 @@
+{# ============================================================================= #}
+{# OWNER: M2 (Frontend / UX) #}
+{# File:  sms_app/templates/sms_app/send.html #}
+{# What:  Send SMS page: number + message form, red errors under each field, #}
+{#        character counter, sends-left indicator, phone preview, recent messages. #}
+{# ============================================================================= #}
+{% extends "sms_app/base.html" %}
+{% load sms_ui %}
+{% block title %}Send SMS{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Left: the form -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+          <div>
+            <h1 class="h4 mb-1">Send an SMS</h1>
+            <p class="text-secondary small mb-0">Philippine mobile numbers only (+63).</p>
+          </div>
+          <span class="sends-left {% if sends_left == 0 %}is-empty{% elif sends_left <= 3 %}is-low{% endif %}">
+            {% if sends_left == 0 %}<i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+            {% elif sends_left <= 3 %}<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            {% else %}<i class="bi bi-check-circle-fill" aria-hidden="true"></i>{% endif %}
+            {{ sends_left }} of {{ daily_limit }} sends left today
+          </span>
+        </div>
+
+        {% if sends_left == 0 %}
+        <div class="alert alert-danger d-flex gap-2" role="alert">
+          <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+          <div>Daily SMS limit reached. Try again tomorrow.</div>
+        </div>
+        {% endif %}
+
+        <form method="post" id="sendForm" novalidate>
+          {% csrf_token %}
+
+          <!-- Recipient number -->
+          <div class="mb-4">
+            <label for="id_recipient" class="form-label fw-semibold">{{ form.recipient.label }}</label>
+            <div class="input-group input-group-lg has-validation">
+              <span class="input-group-text"><i class="bi bi-phone" aria-hidden="true"></i></span>
+              {{ form.recipient|with_state }}
+              {% for error in form.recipient.errors %}
+              <div class="invalid-feedback"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ error }}</div>
+              {% endfor %}
+            </div>
+            <div id="recipientHelp" class="form-text">Format: 09XX XXX XXXX or +63 9XX XXX XXXX</div>
+          </div>
+
+          <!-- Message -->
+          <div class="mb-4">
+            <label for="id_message" class="form-label fw-semibold">{{ form.message.label }}</label>
+            {{ form.message|with_state }}
+            {% for error in form.message.errors %}
+            <div class="invalid-feedback"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ error }}</div>
+            {% endfor %}
+            <div class="d-flex flex-wrap justify-content-between gap-2 mt-2 small">
+              <span id="messageCounter" class="counter" aria-live="polite">0 / 459 characters · 0 SMS</span>
+              <span id="unicodeNote" class="text-secondary d-none">
+                <i class="bi bi-emoji-smile" aria-hidden="true"></i> Emoji or special characters: 70 per SMS
+              </span>
+            </div>
+          </div>
+
+          <button type="submit" id="sendButton" class="btn btn-primary btn-lg w-100"
+                  {% if sends_left == 0 %}disabled aria-disabled="true"{% endif %}>
+            <span class="btn-label"><i class="bi bi-send-fill" aria-hidden="true"></i> Send SMS</span>
+            <span class="btn-loading d-none">
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Sending...
+            </span>
+          </button>
+          <p class="small text-secondary mt-3 mb-0">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            "Submitted" means TextBee accepted your message. Delivery is confirmed later on the History page.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: preview + recent messages -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <h2 class="h6 text-secondary text-uppercase mb-3">Preview</h2>
+        <div class="phone-preview">
+          <div class="phone-to small text-secondary">
+            To: <span id="previewRecipient" class="fw-semibold text-body">—</span>
+          </div>
+          <div class="bubble" id="previewMessage"><span class="text-secondary">Your message will appear here.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 text-secondary text-uppercase mb-0">Your recent messages</h2>
+          <a href="{% url 'history' %}" class="small">View all</a>
+        </div>
+        {% if recent %}
+        <ul class="list-unstyled mb-0 recent-list">
+          {% for sms in recent %}
+          <li class="d-flex justify-content-between align-items-start gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+            <div class="text-truncate">
+              <div class="fw-semibold small">{{ sms.recipient }}</div>
+              <div class="small text-secondary text-truncate">{{ sms.message|truncatechars:40 }}</div>
+              <div class="tiny text-secondary">{{ sms.created_at|date:"M j, g:i A" }}</div>
+            </div>
+            {% status_badge sms.status %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-secondary small mb-0">No messages yet. Your sent messages will show up here.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
