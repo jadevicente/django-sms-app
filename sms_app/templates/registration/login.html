@@ -1,0 +1,64 @@
+{# ============================================================================= #}
+{# OWNER: M2 (Frontend / UX) #}
+{# File:  sms_app/templates/registration/login.html #}
+{# What:  Login page. No public sign-up: the admin creates accounts. #}
+{# ============================================================================= #}
+{% extends "sms_app/base.html" %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+    <div class="card shadow-sm border-0 mt-md-4">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="brand-mark brand-mark-lg"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span>
+          <h1 class="h4 mt-3 mb-1">SMS Sender</h1>
+          <p class="text-secondary small mb-0">Log in to send SMS through TextBee</p>
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-danger d-flex gap-2" role="alert">
+          <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+          <div>Wrong username or password. Please try again.</div>
+        </div>
+        {% elif next and not user.is_authenticated %}
+        <div class="alert alert-info d-flex gap-2" role="status">
+          <i class="bi bi-lock-fill" aria-hidden="true"></i>
+          <div>Please log in to continue.</div>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="id_username" class="form-label fw-semibold">Username</label>
+            <input type="text" name="username" id="id_username" class="form-control form-control-lg"
+                   value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none"
+                   autofocus required>
+          </div>
+          <div class="mb-4">
+            <label for="id_password" class="form-label fw-semibold">Password</label>
+            <div class="input-group input-group-lg">
+              <input type="password" name="password" id="id_password" class="form-control"
+                     autocomplete="current-password" required>
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="id_password"
+                      aria-label="Show password" aria-pressed="false">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Log in
+          </button>
+        </form>
+
+        <p class="small text-secondary text-center mt-4 mb-0">
+          No account? Ask your group's admin to create one for you.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
