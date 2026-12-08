@@ -1,0 +1,171 @@
+{# ============================================================================= #}
+{# OWNER: M2 (Frontend / UX) #}
+{# File:  sms_app/templates/sms_app/history.html #}
+{# What:  SMS History: dashboard cards, filters, Refresh status button, #}
+{#        table with colored status badges, Resend button, color legend. #}
+{# ============================================================================= #}
+{% extends "sms_app/base.html" %}
+{% load sms_ui %}
+{% block title %}History{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h4 mb-1">SMS History</h1>
+    <p class="text-secondary small mb-0">
+      {% if show_sender %}All members' messages (admin view).{% else %}Your messages.{% endif %}
+      Statuses update when you open this page or press Refresh.
+    </p>
+  </div>
+  <form method="post" action="{% url 'refresh_status' %}" class="m-0" data-loading-form>
+    {% csrf_token %}
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    <input type="hidden" name="q" value="{{ search }}">
+    <button type="submit" class="btn btn-outline-primary">
+      <span class="btn-label"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh status</span>
+      <span class="btn-loading d-none"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Checking...</span>
+    </button>
+  </form>
+</div>
+
+<!-- Dashboard cards -->
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+  <div class="col"><div class="stat-card stat-total">
+    <div class="stat-label"><i class="bi bi-collection" aria-hidden="true"></i> Total</div>
+    <div class="stat-value">{{ counts.total }}</div>
+  </div></div>
+  <div class="col"><div class="stat-card stat-delivered">
+    <div class="stat-label"><i class="bi bi-check2-all" aria-hidden="true"></i> Delivered</div>
+    <div class="stat-value">{{ counts.delivered }}</div>
+  </div></div>
+  <div class="col"><div class="stat-card stat-sent">
+    <div class="stat-label"><i class="bi bi-check2" aria-hidden="true"></i> Sent</div>
+    <div class="stat-value">{{ counts.sent }}</div>
+  </div></div>
+  <div class="col"><div class="stat-card stat-waiting">
+    <div class="stat-label"><i class="bi bi-send-check" aria-hidden="true"></i> Waiting</div>
+    <div class="stat-value">{{ counts.waiting }}</div>
+  </div></div>
+  <div class="col"><div class="stat-card stat-failed">
+    <div class="stat-label"><i class="bi bi-x-circle" aria-hidden="true"></i> Failed / not sent</div>
+    <div class="stat-value">{{ counts.failed }}</div>
+  </div></div>
+</div>
+
+<!-- Filters -->
+<form method="get" class="card shadow-sm border-0 mb-3">
+  <div class="card-body d-flex flex-wrap align-items-end gap-2">
+    <div>
+      <label for="statusFilter" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="statusFilter" name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex-grow-1">
+      <label for="searchNumber" class="form-label small fw-semibold mb-1">Search number</label>
+      <input type="search" id="searchNumber" name="q" value="{{ search }}" class="form-control"
+             placeholder="e.g. 0917 123" inputmode="tel">
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button>
+    {% if status_filter or search %}
+    <a href="{% url 'history' %}" class="btn btn-link">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Table -->
+<div class="card shadow-sm border-0">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 history-table">
+      <thead>
+        <tr>
+          <th scope="col">Date and time</th>
+          {% if show_sender %}<th scope="col">Sent by</th>{% endif %}
+          <th scope="col">Recipient</th>
+          <th scope="col">Message</th>
+          <th scope="col">Status</th>
+          <th scope="col">Details</th>
+          <th scope="col" class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sms in page.object_list %}
+        <tr>
+          <td class="text-nowrap small">{{ sms.created_at|date:"M j, Y" }}<br><span class="text-secondary">{{ sms.created_at|date:"g:i A" }}</span></td>
+          {% if show_sender %}<td class="small">{{ sms.sender.username }}</td>{% endif %}
+          <td class="text-nowrap fw-semibold small">{{ sms.recipient }}</td>
+          <td class="small message-cell" title="{{ sms.message }}">{{ sms.message|truncatechars:50 }}</td>
+          <td>{% status_badge sms.status %}</td>
+          <td class="small details-cell">
+            {% if sms.is_waiting_too_long %}
+              <span class="text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              Still waiting. The gateway phone may be offline.</span>
+            {% elif sms.error_message %}
+              <span class="text-danger"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ sms.error_message }}</span>
+            {% elif sms.status == "sent" %}
+              <span class="text-secondary">Waiting for the carrier's delivery report</span>
+            {% else %}
+              <span class="text-secondary">—</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if sms.can_resend %}
+            <form method="post" action="{% url 'resend_sms' sms.pk %}" class="m-0" data-loading-form>
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <span class="btn-label"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Resend</span>
+                <span class="btn-loading d-none"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span></span>
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.has_other_pages %}
+  <nav class="card-footer bg-white d-flex justify-content-between align-items-center" aria-label="Pages">
+    <span class="small text-secondary">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    <div class="btn-group">
+      {% if page.has_previous %}
+      <a class="btn btn-sm btn-outline-secondary" href="?page={{ page.previous_page_number }}&status={{ status_filter }}&q={{ search|urlencode }}">Previous</a>
+      {% endif %}
+      {% if page.has_next %}
+      <a class="btn btn-sm btn-outline-secondary" href="?page={{ page.next_page_number }}&status={{ status_filter }}&q={{ search|urlencode }}">Next</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state text-center p-5">
+    <i class="bi bi-inbox display-5 text-secondary" aria-hidden="true"></i>
+    {% if status_filter or search %}
+      <p class="mt-3 mb-1 fw-semibold">No messages match your filter.</p>
+      <a href="{% url 'history' %}" class="small">Clear the filter</a>
+    {% else %}
+      <p class="mt-3 mb-1 fw-semibold">No messages yet.</p>
+      <a href="{% url 'send_sms' %}" class="small">Send your first SMS</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Color legend -->
+<details class="legend mt-3">
+  <summary class="small fw-semibold">What do the colors mean?</summary>
+  <ul class="list-unstyled small mt-2 mb-0">
+    {% status_styles as styles %}
+    {% for style in styles %}
+    <li class="mb-1">{% status_badge style.status %} <span class="text-secondary ms-1">{{ style.hint }}</span></li>
+    {% endfor %}
+    <li class="mt-2 text-secondary">An amber note appears when a message stays "Submitted" for more than {{ pending_minutes }} minutes.</li>
+  </ul>
+</details>
+{% endblock %}
