@@ -21,7 +21,8 @@ Every attempt is saved in an SMS History page with status tracking.
 | --- | --- | --- |
 | M1 – Backend | _Jade_ | Django project and settings, `.env` loading, SMSMessage model, views, URLs, login and access rules, daily limit, Django admin |
 | M2 – Frontend / UX | _Candylyn_ | Send form and validation rules, templates, Bootstrap layout, CSS, JavaScript (counter, preview, spinner), status badges and colors |
-| M3 – Integration / QA | _Chique_ | TextBee account and gateway phone, TextBee service code, connection check, automated tests, `.env.example`, README, video |
+| M3 – Integration / QA | _Chique_ | TextBee service code, connection check, automated tests, `.env.example`, README, video |
+| Gateway / TextBee Setup | _Candylyn_ | TextBee account, QR code / API key pairing on gateway phone, live gateway testing |
 
 ## Main features
 
@@ -59,7 +60,7 @@ Every attempt is saved in an SMS History page with status tracking.
 - `requests` (calls the TextBee API), `python-dotenv` (reads `.env`), `whitenoise` (serves CSS/JS)
 - Bootstrap 5.3 and Bootstrap Icons (loaded from a CDN)
 - SQLite (built into Django)
-- TextBee Android app on a Samsung Galaxy A06 (gateway phone)
+- TextBee Android app on an OPPO CPH2637 (gateway phone)
 
 Exact versions are in `requirements.txt`.
 
@@ -108,13 +109,12 @@ python manage.py createsuperuser
 
 ## Configuring the SMS provider (TextBee)
 
-1. On the gateway phone, install the TextBee Android app, sign in, and allow SMS permission.
+1. On [textbee.dev](https://textbee.dev), create an account, verify your email, and add a device so you can scan its pairing QR code and generate an API key (do not share or expose the key).
+2. On the gateway phone (OPPO CPH2637), install the TextBee Android APK, allow SMS permission, and scan the QR code from the dashboard to pair the device.
    - On Android 15 or 16, if the app was installed from an APK, first turn on **Allow restricted settings** for it.
    - Set TextBee's battery usage to **Unrestricted**.
-2. On [textbee.dev](https://textbee.dev), verify your email, then copy:
-   - your **API key**
-   - your phone's **device ID**
-3. Put them in `.env` (never in GitHub, screenshots or the video):
+   - Keep network connectivity active and make sure the active SIM has load.
+3. Copy your device ID and API key from the TextBee dashboard into `.env` (never in GitHub, screenshots or the video):
 
 ```
 TEXTBEE_API_KEY=your-textbee-api-key
@@ -160,18 +160,18 @@ The tests use fake TextBee replies, so no real SMS is sent. They cover:
 
 | # | Test | Expected result | Result |
 | --- | --- | --- | --- |
-| 1 | Valid number and message | Green alert; History shows Submitted, then Sent or Delivered | |
-| 2 | Empty number | Red error under the field; nothing sent | |
-| 3 | Empty message | Red error under the field; nothing sent | |
-| 4 | Invalid number (`0917abc`, `02 8123 4567`) | Matching red error | |
-| 5 | Wrong API key in `.env` | "SMS service isn't set up correctly"; key not shown | |
-| 6 | Missing API key | "SMS service isn't set up"; app does not crash | |
-| 7 | No internet | "Couldn't reach the SMS service" | |
-| 8 | Gateway phone offline | Submitted, then amber "still waiting" note | |
-| 9 | Refresh status | Badge changes to Sent / Delivered | |
-| 10 | Daily limit reached | Send disabled; red "limit reached" | |
-| 11 | Logged out, open a page | Redirected to login | |
-| 12 | Member opens History | Sees only their own messages | |
+| 1 | Valid number and message | Green alert; History shows Submitted, then Sent or Delivered | Passed — message submitted (14 of 15 sends left today) and shown as Delivered in History and Admin |
+| 2 | Empty number | Red error under the field; nothing sent | Passed — blocked send, showed "Enter the recipient's mobile number." in red under the field, and kept quota at 14 of 15 sends left today |
+| 3 | Empty message | Red error under the field; nothing sent | Passed — blocked send, showed "Write a message before sending." in red under the field, and kept quota at 14 of 15 sends left today |
+| 4 | Invalid number (`0917abc`, `02 8123 4567`) | Matching red error | Passed — entering non-numeric input (0909 ab26101) displayed "Numbers only, please." in red under the field and blocked sending |
+| 5 | Wrong API key in `.env` | "SMS service isn't set up correctly"; key not shown | Covered by automated tests |
+| 6 | Missing API key | "SMS service isn't set up"; app does not crash | Covered by automated tests |
+| 7 | No internet | "Couldn't reach the SMS service" | Passed — showed "Couldn't reach the SMS service. Check your connection.", kept quota at 13 of 15 sends left today, and logged Not sent with Resend in History |
+| 8 | Gateway phone offline | Submitted, then amber "still waiting" note | Passed — hello, test 8 messages started in Waiting (2 waiting) and updated to Delivered (0 waiting, 4 delivered) after turning Wi-Fi back on |
+| 9 | Refresh status | Badge changes to Sent / Delivered | Passed — status badges and summary cards updated to Delivered (4 delivered, 0 waiting) after reconnecting and refreshing |
+| 10 | Daily limit reached | Send disabled; red "limit reached" | Covered by automated tests |
+| 11 | Logged out, open a page | Redirected to login | Passed — opening /history/ while logged out redirected to /login/?next=/history/ and showed "Please log in to continue." |
+| 12 | Member opens History | Sees only their own messages | Covered by automated tests |
 
 ## Security
 
