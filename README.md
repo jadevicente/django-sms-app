@@ -13,16 +13,15 @@ Logged-in group members type a recipient number and a message, the app checks
 the input, hands the message to TextBee, and shows clear, color-coded feedback.
 Every attempt is saved in an SMS History page with status tracking.
 
-**Course:** IT 120 – Integrative Programming and Technologies (group assignment)
+**Course:** IT 120 – Integrative Programming and Technologies
 
 ## Group members and responsibilities
 
 | Member | Name | Responsibilities |
 | --- | --- | --- |
-| M1 – Backend | _Jade_ | Django project and settings, `.env` loading, SMSMessage model, views, URLs, login and access rules, daily limit, Django admin |
-| M2 – Frontend / UX | _Candylyn_ | Send form and validation rules, templates, Bootstrap layout, CSS, JavaScript (counter, preview, spinner), status badges and colors |
-| M3 – Integration / QA | _Chique_ | TextBee service code, connection check, automated tests, `.env.example`, README, video |
-| Gateway / TextBee Setup | _Candylyn_ | TextBee account, QR code / API key pairing on gateway phone, live gateway testing |
+| M1 – Backend | _Jade_ | Django project and settings, .env loading, SMSMessage model, views, URLs, login and access rules, daily limit, Django admin, video |
+| M2 – Frontend / UX & Gateway Setup | _Candylyn_ | Send form and validation rules, templates, Bootstrap layout, CSS, JavaScript (counter, preview, spinner), status badges and colors; TextBee account, QR code / API key pairing on gateway phone, live gateway testing, video |
+| M3 – Integration / QA | _Chique_ |TextBee service code, error and status mapping, connection check, automated tests, .env.example, README, video |
 
 ## Main features
 
