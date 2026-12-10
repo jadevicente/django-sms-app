@@ -95,8 +95,8 @@ requirements.txt, .gitignore, manage.py   M1
 
 ```bash
 # 1. Get the code
-git clone <your-repo-url>
-cd <repo-folder>
+git clone <https://github.com/jadevicente/django-sms-app.git>
+cd <django-sms-app>
 
 # 2. Create and turn on a virtual environment
 python3 -m venv .venv
