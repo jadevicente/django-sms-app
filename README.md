@@ -52,6 +52,15 @@ Every attempt is saved in an SMS History page with status tracking.
   - live phone preview
   - spinner and lock on the Send button (prevents double sends)
   - phone-friendly layout
+ 
+## How it works
+
+1. The user logs in and opens the Send page.
+2. The user enters a recipient number and a message.
+3. Django checks the input (`forms.py`).
+4. The view checks the daily limit and calls TextBee (`services/textbee.py`).
+5. The result is saved as an SMSMessage (`models.py`).
+6. A colored alert shows on the page, and the History badge updates later (Submitted → Sent → Delivered).
 
 ## Technologies and dependencies
 
