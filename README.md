@@ -172,8 +172,8 @@ The tests use fake TextBee replies, so no real SMS is sent. They cover:
 | 2 | Empty number | Red error under the field; nothing sent | Passed — blocked send, showed "Enter the recipient's mobile number." in red under the field, and kept quota at 14 of 15 sends left today |
 | 3 | Empty message | Red error under the field; nothing sent | Passed — blocked send, showed "Write a message before sending." in red under the field, and kept quota at 14 of 15 sends left today |
 | 4 | Invalid number (`0917abc`, `02 8123 4567`) | Matching red error | Passed — entering non-numeric input (0909 ab26101) displayed "Numbers only, please." in red under the field and blocked sending |
-| 5 | Wrong API key in `.env` | "SMS service isn't set up correctly"; key not shown | Covered by automated tests |
-| 6 | Missing API key | "SMS service isn't set up"; app does not crash | Covered by automated tests |
+| 5 | Wrong API key in `.env` | "SMS service isn't set up correctly"; key not shown | Passed — showed "SMS service isn't set up correctly. Contact the admin." in red, the key was not shown, and History logged Not sent |
+| 6 | Missing API key | "SMS service isn't set up"; app does not crash | Passed — showed "SMS service isn't set up. Contact the admin." in red, the app did not crash, the navbar dot turned red, and History logged Not sent |
 | 7 | No internet | "Couldn't reach the SMS service" | Passed — showed "Couldn't reach the SMS service. Check your connection.", kept quota at 13 of 15 sends left today, and logged Not sent with Resend in History |
 | 8 | Gateway phone offline | Submitted, then amber "still waiting" note | Passed — hello, test 8 messages started in Waiting (2 waiting) and updated to Delivered (0 waiting, 4 delivered) after turning Wi-Fi back on |
 | 9 | Refresh status | Badge changes to Sent / Delivered | Passed — status badges and summary cards updated to Delivered (4 delivered, 0 waiting) after reconnecting and refreshing |
